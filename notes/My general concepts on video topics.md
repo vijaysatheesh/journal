@@ -189,3 +189,6 @@ Here we can see the first 8 bits are we already know which defines the packet ty
 Here address is the address of the usb device which the host like to communicate. Endpoint is like which data stream is the host intrested to recieve from the device.
 
 This is how generally a frame of USB is interpreted. This part of the document will be updated soon but currently we can use this basics to understand USB C.
+
+# USB C
+
