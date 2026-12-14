@@ -17,6 +17,7 @@ Hold and release are pretty much similiar. Hold is the time of settling a sound 
 Both are threshold limitted amplifiers. One amplifies the signal and one decays it. When a signal is above a threshold, the Expander/Compressor will activate. This will multiply or divide with an expansion or compression ratio. This specifies an attack time and a release time. Attack time is the time for it to amplify and release time is to down the amplification. There is no hold time for this.
 
 ## Gate
+Expanders and compressors will do nothing if the audio is below a certain level. But a gate will cut it down. Allowing us to remove audio from a mix. This is similiar to a compressor but we can also control the hold time that how much time the gate should be open after the attack and before the release.
 
 ## Automatic gain control
 ## Ducker
