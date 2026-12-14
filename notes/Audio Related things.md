@@ -4,57 +4,190 @@ date: 2026-12-11
 tags: [audio,dsp,terms]
 ---
 
-## Phase inverter
-Phase inverter is a tool used for inverting an audio waveform. As this will not make that much difference for our ears, this will be a key to cancel out the noise. If you have the original noise and a mixed signal, you can just invert the noise signal and subtract it from the mix. You'll get a noise free audio.
-
-## Attack, Hold, Release
-Attack, hold and release are just timings. Attack is the time it take to raise a signal from silence. This will control how fast a signal is raising. For eg: Controlling the attack of a kickdrum, we can adjust how punchy the kick is.
-
-Hold and release are pretty much similiar. Hold is the time of settling a sound and release is the time to drop that sound to silence.
-![attack,hold,release](images/attack-hold-release.png)
-
-## Expander and Comp (Compressor)
-Both are threshold limitted amplifiers. One amplifies the signal and one decays it. When a signal is above a threshold, the Expander/Compressor will activate. This will multiply or divide with an expansion or compression ratio. This specifies an attack time and a release time. Attack time is the time for it to amplify and release time is to down the amplification. There is no hold time for this.
-
-## Gate
-Expanders and compressors will do nothing if the audio is below a certain level. But a gate will cut it down. Allowing us to remove audio from a mix. This is similiar to a compressor but we can also control the hold time that how much time the gate should be open after the attack and before the release.
-
-## Ducker
-Ducker is a tool used to lower the volume of one channel when another channel audio is above a threshold. Like the music player fades for notificcation.
-
-## Automatic gain control
-This is a feature used to get consistant volume over channels. when the root mean square average of the audio is low, the DSP will increase the gain and if it above the clipping threshold, dsp will reduce the volume. We can set a target audio level. The system will keep the volume at that level steadily.
-
-## EQ (Equalizer)
-Equilizer is a tool used to adjust the gain of each frequency components. This is usefull when we want to boost or decay different frequency parts of sound like vocals, instruments etc.
-
-### Graph EQ
-Graph EQ is a set of pre-defined values for the frequency. These are sliders that will affect that particular frequncy and some neighbor frequencies with respect to the falloff of the frequency filter. This is widely used in analog systems and low powered digital devices. We can only control the gain. nothing more.
-
-### Parametric EQ
-This is where any frequency can be adjusted for any value. ANd the fall off and gain can both be adjusted. Basically we get 3 parameter control. Frequency, gain, and falloff. This is much more complex and to be implemented in dedicated DSPs.
-
-## Pitch and Volume
-**Volume** is the loudness of a sound. This is affected by the amplitude of a sound signal. **Pitch** is the tone or dominating frequency of a sound signal. Every frequency in the sound wave contributr to the overall amplitude.
-
-## Voice disguise
-As said above, voice disguise is a feature to transfer the amplitude of one frequency to another higher or lower frequency which will make the pitch go higher or lower. Formant shift is the movement of resonant frequency in the sound.
-
-## ANC (Noise Cancellation)
-This is a method to catch the noise alone from a different mic, where the noise is dominant, inverting it and cancelling out that noise from the original source. We can specify the range, quiet reference and response time. quiet reference is the decibel at which the noise is considered to be negligent. This will reduce the processing overhead. response time is the time to respond to a noise signal.
-
-## Feedback
-
-## Crossover (Low/High/Band pass filters)
-This is a set of frequency filters that can be used in the output. This filter can select the optimal frequencies for outputs. For example, The low frequency part of an audio can be filtered out to be played in a subwoofer. We can also adjust the slop of the filtering or frequency response.
-
-## Delay
-As the name, it is simply delay. Used to delay one signal. Usefull when removing echos.
-
-## Limitter
-Unlike compressors, the limitter will not affect the signals below it limit, it just clip the signal above it.
-
-## Fader
-
-## Automixer (Prioriity)
-## Matrix switcher
+# Audio DSP Notes
+ 
+A quick reference for the common processing blocks in an audio DSP.
+ 
+**Contents:** [Basics](#basics) · [Dynamics](#dynamics-processing) · [Tone and frequency](#tone-and-frequency) · [Noise, echo and feedback](#noise-echo-and-feedback) · [Time, level and routing](#time-level-and-routing)
+ 
+---
+ 
+## Basics
+ 
+### Pitch and Volume
+ 
+- **Volume (loudness)** is how loud a sound seems. It depends mainly on the amplitude of the signal, but also on frequency, because our ears are more sensitive to some frequencies (roughly 2–5 kHz) than others.
+- **Pitch** is how high or low a sound seems. It usually follows the **fundamental frequency**, which is not always the strongest frequency in the signal.
+ 
+Signal levels are measured in **decibels (dB)**. In digital audio, **0 dBFS** is the highest level that can be represented. Anything pushed beyond it clips.
+ 
+### Phase (Polarity) Inverter
+ 
+A phase inverter flips the waveform upside down: positive samples become negative and vice versa. On its own this usually sounds no different, but **adding** an inverted signal to the original cancels it.
+ 
+So if you have the exact noise signal and a mix containing it, you can invert the noise and add it to the mix (the same as subtracting the original noise) to get clean audio.
+ 
+> **Limitation:** cancellation is only complete if the two copies match in level and timing. A small delay or filtering difference leaves some noise behind.
+ 
+### Attack, Hold and Release
+ 
+These are timing controls used by gates, compressors and other processors, and in sound synthesis.
+ 
+| Control | Meaning |
+|---|---|
+| **Attack** | How quickly the level or gain change takes effect |
+| **Hold** | How long that state is maintained before release begins |
+| **Release** | How quickly it returns to where it was |
+ 
+For example, a slower compressor attack on a kick drum lets the initial hit through before the level is reduced, making the kick sound punchier.
+ 
+![Attack, hold and release](images/attack-hold-release.png)
+ 
+---
+ 
+## Dynamics Processing
+ 
+These blocks change the gain automatically, based on the signal level.
+ 
+### Compressor
+ 
+Reduces the level of signals **above** a threshold, narrowing the gap between loud and quiet parts (the dynamic range).
+ 
+- **Threshold:** level where compression starts
+- **Ratio:** how strongly the excess is reduced
+- **Attack / Release:** how quickly gain reduction is applied and removed
+- **Knee:** how gradually compression sets in around the threshold
+- **Make-up gain:** boosts the output to recover lost loudness
+ 
+*Example:* with a −20 dB threshold and a 4:1 ratio, a −8 dB input (12 dB over) comes out at −17 dB (3 dB over).
+ 
+### Limiter
+ 
+A compressor with a very high ratio (10:1 up to ∞:1) and a fast attack. It leaves signals below the limit alone and stops peaks from going above it, protecting speakers and preventing clipping.
+ 
+A limiter is not the same as a **clipper**. A limiter turns the gain down, while a clipper chops off the tops of the waveform and causes distortion.
+ 
+### Expander
+ 
+Widens the dynamic range. The common type, a **downward expander**, makes signals **below** the threshold even quieter. (An *upward* expander makes signals above the threshold louder.)
+ 
+*Example:* with a −40 dB threshold and a 1:2 ratio, a −50 dB input (10 dB under) comes out at −60 dB (20 dB under).
+ 
+### Noise Gate
+ 
+Essentially an extreme downward expander. When the signal falls below the threshold, the gate "closes" and mutes it or cuts it by a set amount (the **range**).
+ 
+- **Attack:** how quickly the gate opens
+- **Hold:** minimum time it stays open, which stops rapid chattering
+- **Release:** how quickly it closes
+ 
+### Ducker
+ 
+Lowers one channel when the signal on **another** channel (the sidechain) goes above a threshold. For example, music fades down when a notification or announcement plays.
+ 
+Main controls: threshold, depth (how much to lower), attack, hold and release.
+ 
+### Automatic Gain Control (AGC)
+ 
+Keeps the level consistent, for instance between a quiet talker and a loud one. It measures the average (RMS) level, raises the gain when it is below the **target level** and lowers it when above.
+ 
+- AGC normally works slowly, so natural dynamics are kept.
+- Set a **maximum gain** and a silence threshold so it doesn't boost background noise during pauses.
+- AGC is not peak protection. Use a limiter for that.
+ 
+---
+ 
+## Tone and Frequency
+ 
+### Equalizer (EQ)
+ 
+Adjusts the gain of different frequency ranges, for example to bring out vocals or reduce boominess.
+ 
+| | Graphic EQ | Parametric EQ |
+|---|---|---|
+| Frequencies | Fixed bands | Adjustable |
+| Controls per band | Gain | Frequency, gain, Q (bandwidth) |
+| Ease of use | Simple and visual | Needs more understanding |
+| Best for | Broad, quick shaping | Precise correction |
+ 
+- **Graphic EQ:** a row of sliders, each affecting its own frequency and, to a lesser degree, its neighbours.
+- **Parametric EQ:** a high **Q** gives a narrow, precise adjustment and a low Q a broad, gentle one. Digitally, each band is usually one biquad filter.
+ 
+### Crossover (Low-, High- and Band-pass Filters)
+ 
+Splits audio into frequency ranges so that each speaker receives only what it can reproduce well.
+ 
+| Filter | Passes | Typical destination |
+|---|---|---|
+| Low-pass | Below the cutoff | Subwoofer |
+| Band-pass | Between two cutoffs | Mid-range driver |
+| High-pass | Above the cutoff | Tweeter |
+ 
+The **slope** sets how sharply frequencies are cut beyond the cutoff, such as 12, 24 or 48 dB per octave. **Linkwitz-Riley** filters are a common choice because their outputs sum to a flat level.
+ 
+### Voice Disguise
+ 
+Changes how a voice sounds, using two main controls:
+ 
+- **Pitch shift:** moves the frequencies up or down, making the voice higher or lower.
+- **Formant shift:** moves the resonances created by the vocal tract, changing the apparent size or character of the speaker.
+ 
+Shifting pitch while leaving formants in place sounds more natural. Shifting both together gives the "chipmunk" or "giant" effect.
+ 
+---
+ 
+## Noise, Echo and Feedback
+ 
+### Noise Cancellation (ANC)
+ 
+Uses a separate **reference microphone**, placed where the noise is dominant, to pick up the noise. An adaptive filter estimates how that noise appears in the main signal and subtracts it. Simple inversion is not enough, because the noise reaches the two microphones differently.
+ 
+Typical settings (names vary between products):
+ 
+- **Range:** how much cancellation is applied
+- **Quiet reference:** reference level below which noise is treated as negligible, saving processing
+- **Response time:** how quickly the system adapts to changes
+ 
+> Strictly, **Active Noise Control** (as in headphones) plays anti-noise through a speaker so it cancels in the air. Cleaning up a microphone signal is often called **noise cancellation** or **noise reduction**.
+ 
+### Acoustic Echo Cancellation (AEC)
+ 
+Used in calls and conferencing. It takes the signal sent to the loudspeaker as a reference and removes its echo from the microphone signal, so the far end does not hear itself.
+ 
+### Feedback
+ 
+Feedback is the howling or ringing that occurs when a microphone picks up its own amplified sound from a speaker, forming a loop that keeps building.
+ 
+**Ways to prevent it:**
+ 
+- Keep microphones behind the speakers and close to the sound source
+- Reduce gain
+- Cut problem frequencies with narrow notch filters
+- Use a **feedback suppressor**, which detects ringing frequencies and notches them automatically
+ 
+---
+ 
+## Time, Level and Routing
+ 
+### Delay
+ 
+Holds a signal back by a set time. Its main use is **time alignment**, so that sound from speakers at different distances arrives together. Sound travels about 343 m/s, so each metre is roughly 2.9 ms.
+ 
+Delay does not remove echoes by itself. That is the job of AEC.
+ 
+### Fader
+ 
+A manual level control for a channel or output, usually marked in dB. **0 dB (unity)** leaves the level unchanged.
+ 
+### Automixer (Priority)
+ 
+Manages several microphones automatically, turning up those in use and turning down the rest. This reduces noise, room echo and feedback risk.
+ 
+- **Gated:** opens only the active microphones
+- **Gain sharing:** divides a fixed total gain between channels according to their levels
+- **Priority:** lets chosen channels, such as a chairperson's microphone, override or duck the others
+ 
+### Matrix Switcher (Matrix Mixer)
+ 
+Routes any input to any output. It is usually shown as a grid with inputs on one side and outputs on the other. A *switcher* connects or disconnects each crosspoint, while a *matrix mixer* also sets the level at each one.
+ 
